@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<title>Schedules</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont;
+    background: #f2f3f7;
+}
+
+/* HEADER */
+.header {
+    background: #fff;
+    padding: 15px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* WEEK BAR */
+.week {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+/* TAB */
+.tabs {
+    display: flex;
+    justify-content: center;
+    background: #fff;
+}
+
+.tab {
+    padding: 12px 20px;
+}
+
+.tab.active {
+    color: #2d8cff;
+    border-bottom: 2px solid #2d8cff;
+}
+
+/* TOTAL */
+.total {
+    padding: 12px 15px;
+    font-weight: 600;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+}
+
+/* DAY */
+.day {
+    background: #79b6ff;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+/* TITLE */
+.day-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* ITEM */
+.item {
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+/* ACTIVE */
+.active {
+    border: 2px solid red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Schedules</div>
+
+<div class="week">
+    <span onclick="changeWeek(-1)">◀</span>
+    <span id="weekText"></span>
+    <span onclick="changeWeek(1)">▶</span>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">Schedules</div>
+    <div class="tab" onclick="switchTab(1)">Attendances</div>
+</div>
+
+<div class="total">Total: 10</div>
+
+<div id="scheduleView" class="grid"></div>
+<div id="attendanceView" style="display:none; padding:20px;">Attendance</div>
+
+<script>
+
+let weekOffset = 0;
+
+const data = [
+["Monday 2", [
+["12:45","13:45","HU 01 - Brain 2"],
+["13:45","14:45","HU 01 - Debate"]
+]],
+["Tuesday 3", [
+["12:45","13:45","HU 01 - Idea"],
+["13:45","14:45","HU 01 - Debate"]
+]],
+["Wednesday 4", [
+["12:45","13:45","HU 01 - Brain 3"],
+["13:45","14:45","HU 01 - Debate"]
+]],
+["Thursday 5", [
+["12:45","13:45","HU 01 - Brain 5"],
+["13:45","14:45","HU 01 - Brain 3"]
+]],
+["Friday 6", [
+["12:45","13:45","HU 01 - Idea"],
+["13:45","14:45","HU 01 - Idea"]
+]],
+["Saturday 7", []]
+];
+
+function render() {
+    const grid = document.getElementById("scheduleView");
+    grid.innerHTML = "";
+
+    const now = new Date();
+
+    data.forEach(d => {
+        const day = document.createElement("div");
+        day.className = "day";
+
+        day.innerHTML = `<div class="day-title">${d[0]}</div>`;
+
+        d[1].forEach(i => {
+            const item = document.createElement("div");
+            item.className = "item";
+
+            let start = new Date();
+            let end = new Date();
+
+            start.setHours(...i[0].split(":"));
+            end.setHours(...i[1].split(":"));
+
+            if (now >= start && now <= end) {
+                item.classList.add("active");
+            }
+
+            item.innerHTML = `
+                ${i[0]} - ${i[1]}<br>
+                ${i[2]}
+            `;
+
+            // bấm không lộ gì (giống app thật)
+            item.onclick = () => {};
+
+            day.appendChild(item);
+        });
+
+        grid.appendChild(day);
+    });
+
+    updateWeek();
+}
+
+function updateWeek() {
+    const now = new Date();
+    now.setDate(now.getDate() + weekOffset * 7);
+
+    const start = new Date(now);
+    start.setDate(now.getDate() - now.getDay() + 1);
+
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+
+    document.getElementById("weekText").innerText =
+        start.toLocaleDateString("vi-VN") + " - " +
+        end.toLocaleDateString("vi-VN");
+}
+
+function changeWeek(n) {
+    weekOffset += n;
+    updateWeek();
+}
+
+function switchTab(i) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab")[i].classList.add("active");
+
+    document.getElementById("scheduleView").style.display = i === 0 ? "grid" : "none";
+    document.getElementById("attendanceView").style.display = i === 1 ? "block" : "none";
+}
+
+render();
+setInterval(render, 60000);
+
+</script>
+
+</body>
+</html>
